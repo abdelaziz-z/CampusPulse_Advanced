@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:attr="data-bs-theme=${theme}">
+<head th:replace="~{fragments/layout :: head('Reports')}"></head>
+<body class="d-flex flex-column min-vh-100">
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div th:replace="~{fragments/layout :: tabs('reports')}"></div>
+<main class="flex-grow-1">
+    <div th:replace="~{fragments/layout :: flash}"></div>
+    <div class="container my-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+            <h1 class="mb-0">Reports</h1>
+            <!-- runs the background reminder job now instead of waiting until 08:00 -->
+            <form th:action="@{/admin/reminders}" method="post">
+                <button class="btn btn-outline-primary" type="submit">Send "event is tomorrow" reminders now</button>
+            </form>
+        </div>
+        <div class="row g-3 mb-4">
+            <div class="col-6 col-md-3"><div class="card text-center"><div class="card-body">
+                <div class="stat-number" th:text="${totalEvents}">0</div>Events<br />
+                <small class="text-body-secondary" th:text="${counts.get(T(com.campuspulse.model.EventStatus).APPROVED)} + ' approved, ' + ${counts.get(T(com.campuspulse.model.EventStatus).PENDING)} + ' pending, ' + ${counts.get(T(com.campuspulse.model.EventStatus).REJECTED)} + ' rejected'"></small>
+            </div></div></div>
+            <div class="col-6 col-md-3"><div class="card text-center"><div class="card-body">
+                <div class="stat-number" th:text="${registered}">0</div>Registrations<br />
+                <small class="text-body-secondary" th:text="${cancelled} + ' cancelled'"></small>
+            </div></div></div>
+            <div class="col-6 col-md-3"><div class="card text-center"><div class="card-body"><div class="stat-number" th:text="${attended}">0</div>Attendees</div></div></div>
+            <div class="col-6 col-md-3"><div class="card text-center"><div class="card-body"><div class="stat-number" th:text="${attendanceRate} + '%'">0%</div>Attendance rate</div></div></div>
+        </div>
+        <div class="row g-4 mb-4">
+            <div class="col-lg-6">
+                <div class="card h-100"><div class="card-body">
+                    <h5>Registrations by category</h5>
+                    <div class="mb-2" th:each="c : ${byCategory}">
+                        <div class="d-flex justify-content-between small">
+                            <span><span class="category-dot" th:style="'background-color:' + ${c.color()}"></span><span th:text="${c.name()} + ' (' + ${c.events()} + ' events)'"></span></span>
+                            <b th:text="${c.registrations()}">0</b>
+                        </div>
+                        <div class="progress" style="height: 12px">
+                            <div class="progress-bar" th:style="'width:' + ${c.barPercent()} + '%; background-color:' + ${c.color()}"></div>
+                        </div>
+                    </div>
+                </div></div>
+            </div>
+            <div class="col-lg-6">
+                <div class="card h-100"><div class="card-body">
+                    <h5>Event status</h5>
+                    <div class="mb-2" th:each="s : ${T(com.campuspulse.model.EventStatus).values()}">
+                        <div class="d-flex justify-content-between small"><span th:text="${s.label}"></span><b th:text="${counts.get(s)}">0</b></div>
+                        <div class="progress" style="height: 12px">
+                            <div class="progress-bar" th:classappend="'bg-' + ${s.badge.split(' ')[0]}" th:style="'width:' + ${counts.get(s) * 100 / maxStatus} + '%'"></div>
+                        </div>
+                    </div>
+                    <h5 class="mt-4">Registered vs cancelled</h5>
+                    <div class="mb-2">
+                        <div class="d-flex justify-content-between small"><span>Registered</span><b th:text="${registered}">0</b></div>
+                        <div class="progress" style="height: 12px"><div class="progress-bar" th:style="'width:' + ${registered * 100 / maxRegs} + '%'"></div></div>
+                    </div>
+                    <div class="mb-2">
+                        <div class="d-flex justify-content-between small"><span>Cancelled</span><b th:text="${cancelled}">0</b></div>
+                        <div class="progress" style="height: 12px"><div class="progress-bar bg-secondary" th:style="'width:' + ${cancelled * 100 / maxRegs} + '%'"></div></div>
+                    </div>
+                </div></div>
+            </div>
+        </div>
+        <h4>Event activity</h4>
+        <div class="table-responsive">
+            <table class="table table-striped align-middle">
+                <thead><tr><th>Event</th><th>Date</th><th>Registered</th><th>Attended</th><th>Attendance rate</th></tr></thead>
+                <tbody>
+                <tr th:each="s : ${perEvent}">
+                    <td th:text="${s.event().title}"></td>
+                    <td th:text="${#temporals.format(s.event().eventDate, 'EEE, d MMM yyyy')}"></td>
+                    <td th:text="${s.registered()} + ' / ' + ${s.event().capacity}"></td>
+                    <td th:text="${s.attended()}"></td>
+                    <td>
+                        <span th:if="${s.held()}" th:text="${s.attendanceRate()} + '%'"></span>
+                        <span th:unless="${s.held()}" class="text-body-secondary">not held yet</span>
+                    </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(perEvent)}"><td colspan="5" class="text-center text-body-secondary">No approved events yet.</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

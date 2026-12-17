@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:attr="data-bs-theme=${theme}">
+<head th:replace="~{fragments/layout :: head('Not found')}"></head>
+<body class="d-flex flex-column min-vh-100">
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main class="flex-grow-1">
+    <div class="container my-5" style="max-width: 640px">
+        <div class="alert alert-warning">
+            <h4 class="alert-heading">Page not found</h4>
+            <p class="mb-0">The page or event you are looking for does not exist (or is not public yet).</p>
+        </div>
+        <a class="btn btn-primary" th:href="@{/events}">Back to events</a>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:attr="data-bs-theme=${theme}">
+<head th:replace="~{fragments/layout :: head('Activity Log')}"></head>
+<body class="d-flex flex-column min-vh-100">
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div th:replace="~{fragments/layout :: tabs('activity')}"></div>
+<main class="flex-grow-1">
+    <div class="container my-4">
+        <h1>Activity Log</h1>
+        <p class="text-body-secondary" th:text="'History of operations by every user (' + ${logs.totalElements} + ' records).'"></p>
+        <form th:action="@{/admin/activity}" method="get" class="row g-2 mb-3">
+            <div class="col-md-5">
+                <input type="search" name="q" class="form-control" th:value="${q}" placeholder="Search by user name or email" />
+            </div>
+            <div class="col-md-4">
+                <select name="type" class="form-select">
+                    <option value="">All actions</option>
+                    <option th:each="t : ${types}" th:value="${t}" th:text="${t.label}" th:selected="${t == type}">Action</option>
+                </select>
+            </div>
+            <div class="col-md-3 d-flex gap-2">
+                <button class="btn btn-warning" type="submit">Filter</button>
+                <a class="btn btn-outline-secondary" th:href="@{/admin/activity}" th:if="${q != '' or type != null}">Clear</a>
+            </div>
+        </form>
+        <div th:replace="~{fragments/layout :: historyTable(${logs.content}, true)}"></div>
+        <nav th:replace="~{fragments/layout :: pager(${logs}, @{/admin/activity(q=${q}, type=${type})} + '&')}"></nav>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

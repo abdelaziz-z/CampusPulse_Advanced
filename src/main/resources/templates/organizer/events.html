@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:attr="data-bs-theme=${theme}">
+<head th:replace="~{fragments/layout :: head('My Events')}"></head>
+<body class="d-flex flex-column min-vh-100">
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div th:replace="~{fragments/layout :: tabs('manage')}"></div>
+<main class="flex-grow-1">
+    <div th:replace="~{fragments/layout :: flash}"></div>
+    <div class="container my-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h1 class="mb-0">My Events</h1>
+            <a class="btn btn-warning" th:href="@{/organizer/events/new}">+ Create Event</a>
+        </div>
+        <div class="table-responsive" th:unless="${#lists.isEmpty(events)}">
+            <table class="table table-striped align-middle">
+                <thead><tr><th>Event</th><th>Date</th><th>Category</th><th>Seats</th><th>Status</th><th></th></tr></thead>
+                <tbody>
+                <tr th:each="ev : ${events}">
+                    <td><b th:text="${ev.title}"></b><br /><small class="text-body-secondary" th:text="${ev.location}"></small></td>
+                    <td><span th:text="${#temporals.format(ev.eventDate, 'EEE, d MMM yyyy')}"></span><br />
+                        <small class="text-body-secondary" th:text="${#temporals.format(ev.startTime, 'h:mm a')}"></small></td>
+                    <td th:text="${ev.category.name}"></td>
+                    <td th:text="${ev.takenSeats} + ' / ' + ${ev.capacity}"></td>
+                    <td><span class="badge" th:classappend="'bg-' + ${ev.status.badge}" th:text="${ev.status.label}"></span></td>
+                    <td class="text-end text-nowrap">
+                        <a class="btn btn-sm btn-outline-secondary" th:href="@{/events/{id}(id=${ev.id})}">View</a>
+                        <a class="btn btn-sm btn-outline-primary" th:href="@{/organizer/attendance(eventId=${ev.id})}">Attendance</a>
+                        <a class="btn btn-sm btn-primary" th:href="@{/organizer/events/{id}/edit(id=${ev.id})}">Edit</a>
+                        <form th:action="@{/organizer/events/{id}/delete(id=${ev.id})}" method="post" class="d-inline"
+                              data-confirm="Delete this event and all its registrations?">
+                            <button class="btn btn-sm btn-outline-danger" type="submit">Delete</button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="alert alert-secondary" th:if="${#lists.isEmpty(events)}">You haven't created any events yet.</div>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:attr="data-bs-theme=${theme}">
+<head th:replace="~{fragments/layout :: head('Manage Users')}"></head>
+<body class="d-flex flex-column min-vh-100">
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div th:replace="~{fragments/layout :: tabs('users')}"></div>
+<main class="flex-grow-1">
+    <div th:replace="~{fragments/layout :: flash}"></div>
+    <div class="container my-4">
+        <h1>Manage Users</h1>
+
+        <form th:if="${editing != null}" th:action="@{/admin/users/{id}/edit(id=${editing.id})}" th:object="${userEditForm}"
+              method="post" class="card card-body shadow-sm mb-4" novalidate>
+            <h5 th:text="'Edit ' + ${editing.fullName}">Edit</h5>
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label" for="fullName">Full name</label>
+                    <input type="text" class="form-control" th:field="*{fullName}" th:errorclass="is-invalid" maxlength="120" />
+                    <div class="invalid-feedback" th:errors="*{fullName}"></div>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" for="email">Email</label>
+                    <input type="email" class="form-control" th:field="*{email}" th:errorclass="is-invalid" maxlength="150" />
+                    <div class="invalid-feedback" th:errors="*{email}"></div>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" for="department">Department</label>
+                    <input type="text" class="form-control" th:field="*{department}" th:errorclass="is-invalid" maxlength="120" />
+                    <div class="invalid-feedback" th:errors="*{department}"></div>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" for="role">Role</label>
+                    <select class="form-select" th:field="*{role}" th:errorclass="is-invalid">
+                        <option th:each="r : ${roles}" th:value="${r}" th:text="${r.label}">Role</option>
+                    </select>
+                    <div class="invalid-feedback" th:errors="*{role}"></div>
+                </div>
+                <div class="col-12">
+                    <button class="btn btn-primary" type="submit">Save</button>
+                    <a class="btn btn-outline-secondary" th:href="@{/admin/users}">Cancel</a>
+                </div>
+            </div>
+        </form>
+
+        <form th:action="@{/admin/users}" method="get" class="row g-2 mb-3">
+            <div class="col-md-8">
+                <input type="search" name="q" class="form-control" th:value="${q}" placeholder="Search by name, email, department or role" />
+            </div>
+            <div class="col-md-4 d-flex gap-2">
+                <button class="btn btn-warning" type="submit">Search</button>
+                <a class="btn btn-outline-secondary" th:href="@{/admin/users}" th:if="${q != ''}">Clear</a>
+            </div>
+        </form>
+        <div class="table-responsive">
+            <table class="table table-striped align-middle">
+                <thead><tr><th>Name</th><th>Email</th><th>Department</th><th>Role</th><th>Status</th><th>Joined</th><th></th></tr></thead>
+                <tbody>
+                <tr th:each="u : ${users}">
+                    <td th:text="${u.fullName}"></td>
+                    <td th:text="${u.email}"></td>
+                    <td th:text="${u.department}"></td>
+                    <td><span class="badge bg-secondary" th:text="${u.role.label}"></span></td>
+                    <td><span class="badge" th:classappend="${u.active} ? 'bg-success' : 'bg-danger'" th:text="${u.active} ? 'Active' : 'Deactivated'"></span></td>
+                    <td th:text="${#temporals.format(u.createdAt, 'd MMM yyyy')}"></td>
+                    <td class="text-end text-nowrap">
+                        <a class="btn btn-sm btn-outline-primary" th:href="@{/admin/users(edit=${u.id})}">Edit</a>
+                        <form th:if="${u.id != currentUser.id}" th:action="@{/admin/users/{id}/toggle(id=${u.id})}" method="post" class="d-inline"
+                              th:attr="data-confirm=(${u.active} ? 'Deactivate' : 'Activate') + ' this account?'">
+                            <input type="hidden" name="q" th:value="${q}" />
+                            <button class="btn btn-sm" th:classappend="${u.active} ? 'btn-outline-danger' : 'btn-outline-success'" type="submit"
+                                    th:text="${u.active} ? 'Deactivate' : 'Activate'">Toggle</button>
+                        </form>
+                    </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(users)}"><td colspan="7" class="text-center text-body-secondary">No users found.</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

@@ -1,0 +1,22 @@
+.hero {
+    background: linear-gradient(180deg, #2f80ff, #0d6efd);
+    color: #fff;
+}
+.event-img {
+    height: 160px;
+    object-fit: cover;
+}
+.stat-number {
+    font-size: 2rem;
+    font-weight: 600;
+}
+.navbar .btn-link.nav-link {
+    border: 0;
+}
+.category-dot {
+    display: inline-block;
+    width: 0.7rem;
+    height: 0.7rem;
+    border-radius: 50%;
+    margin-right: 0.35rem;
+}

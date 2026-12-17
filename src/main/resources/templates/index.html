@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:attr="data-bs-theme=${theme}">
+<head th:replace="~{fragments/layout :: head('Home')}"></head>
+<body class="d-flex flex-column min-vh-100">
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main class="flex-grow-1">
+    <div th:replace="~{fragments/layout :: flash}"></div>
+
+    <section class="hero text-center py-5">
+        <div class="container py-4">
+            <h1 class="display-3 fw-bold">CampusPulse</h1>
+            <p class="fst-italic fs-5">Your Campus, Your Events!</p>
+            <h4 th:text="'Hey ' + ${currentUser != null ? currentUser.firstName : 'there'}">Hey there</h4>
+            <p>Bored this week? Not anymore. Here's what's happening on campus.</p>
+            <form th:action="@{/events}" method="get" class="mx-auto" style="max-width: 800px">
+                <div class="input-group input-group-lg">
+                    <input type="search" name="q" class="form-control" placeholder="Search for an event..." />
+                    <button class="btn btn-warning" type="submit">Search</button>
+                </div>
+            </form>
+        </div>
+    </section>
+
+    <div class="container my-5">
+        <div class="card border-warning shadow-sm mb-5" th:if="${featured != null}">
+            <div class="card-header bg-warning text-dark fw-bold">Event of the Week</div>
+            <div class="card-body">
+                <h3 class="card-title" th:text="${featured.title}">Title</h3>
+                <p>
+                    <b>Date:</b> <span th:text="${#temporals.format(featured.eventDate, 'MMM d')}"></span> &nbsp;
+                    <b>Time:</b> <span th:text="${#temporals.format(featured.startTime, 'h:mm a')}"></span> &nbsp;
+                    <b>Place:</b> <span th:text="${featured.location}"></span>
+                </p>
+                <p th:text="${featured.shortDescription(160)}"></p>
+                <a class="btn btn-primary" th:href="@{/events/{id}(id=${featured.id})}">Register</a>
+            </div>
+        </div>
+
+        <!-- filled from the cp_recent cookie -->
+        <div class="mb-5" th:unless="${#lists.isEmpty(recentlyViewed)}">
+            <h3 class="mb-3">Recently viewed</h3>
+            <div class="list-group">
+                <a class="list-group-item list-group-item-action" th:each="ev : ${recentlyViewed}"
+                   th:href="@{/events/{id}(id=${ev.id})}">
+                    <b th:text="${ev.title}">Event</b>
+                    <small class="text-body-secondary"
+                           th:text="' - ' + ${#temporals.format(ev.eventDate, 'EEE, d MMM')} + ', ' + ${ev.location}"></small>
+                </a>
+            </div>
+        </div>
+
+        <h3 class="mb-3">Categories</h3>
+        <div class="mb-5">
+            <a class="btn btn-outline-primary me-1 mb-2" th:each="c : ${categories}"
+               th:href="@{/events(category=${c.id})}" th:text="${c.name}">Category</a>
+        </div>
+
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h3 class="mb-0">Upcoming Events</h3>
+            <a th:href="@{/events}">See all</a>
+        </div>
+        <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4" th:unless="${#lists.isEmpty(upcoming)}">
+            <th:block th:each="ev : ${upcoming}"><div th:replace="~{fragments/layout :: eventCard(${ev})}"></div></th:block>
+        </div>
+        <p class="text-body-secondary" th:if="${#lists.isEmpty(upcoming)}">No upcoming events right now.</p>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

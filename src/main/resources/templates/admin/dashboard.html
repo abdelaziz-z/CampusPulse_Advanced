@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:attr="data-bs-theme=${theme}">
+<head th:replace="~{fragments/layout :: head('Admin Dashboard')}"></head>
+<body class="d-flex flex-column min-vh-100">
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div th:replace="~{fragments/layout :: tabs('dashboard')}"></div>
+<main class="flex-grow-1">
+    <div th:replace="~{fragments/layout :: flash}"></div>
+    <div class="container my-4">
+        <h1>Admin Dashboard</h1>
+        <p class="text-body-secondary">Live numbers from the database.</p>
+        <div class="row g-3 mb-4">
+            <div class="col-6 col-md-4 col-lg-2"><div class="card text-center"><div class="card-body"><div class="stat-number" th:text="${totalUsers}">0</div>Users</div></div></div>
+            <div class="col-6 col-md-4 col-lg-2"><div class="card text-center"><div class="card-body"><div class="stat-number" th:text="${students}">0</div>Students</div></div></div>
+            <div class="col-6 col-md-4 col-lg-2"><div class="card text-center"><div class="card-body"><div class="stat-number" th:text="${organizers}">0</div>Organizers</div></div></div>
+            <div class="col-6 col-md-4 col-lg-2"><div class="card text-center"><div class="card-body"><div class="stat-number" th:text="${totalEvents}">0</div>Events</div></div></div>
+            <div class="col-6 col-md-4 col-lg-2"><div class="card text-center"><div class="card-body"><div class="stat-number" th:text="${registrations}">0</div>Registrations</div></div></div>
+            <div class="col-6 col-md-4 col-lg-2"><div class="card text-center"><div class="card-body"><div class="stat-number" th:text="${attendanceRate} + '%'">0%</div><span th:text="'Attendance (' + ${attended} + ')'"></span></div></div></div>
+        </div>
+        <div class="row g-4">
+            <div class="col-lg-4">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <h5 class="mb-0">Waiting for approval <span class="badge bg-warning text-dark" th:text="${pendingCount}">0</span></h5>
+                    <a th:href="@{/admin/events}">Review</a>
+                </div>
+                <div class="list-group" th:unless="${#lists.isEmpty(pendingList)}">
+                    <a class="list-group-item list-group-item-action" th:each="p : ${pendingList}" th:href="@{/admin/events}">
+                        <b th:text="${p.title}"></b><br />
+                        <small class="text-body-secondary" th:text="'by ' + ${p.organizer.fullName} + ', ' + ${#temporals.format(p.eventDate, 'EEE, d MMM yyyy')}"></small>
+                    </a>
+                </div>
+                <div class="alert alert-secondary" th:if="${#lists.isEmpty(pendingList)}">Nothing waiting.</div>
+            </div>
+            <div class="col-lg-4">
+                <h5>Latest messages <span class="badge bg-secondary" th:text="${messageCount}">0</span></h5>
+                <ul class="list-group" th:unless="${#lists.isEmpty(messages)}">
+                    <li class="list-group-item d-flex justify-content-between" th:each="m : ${messages}">
+                        <span><b th:text="${m.subject}"></b><br />
+                            <small class="text-body-secondary" th:text="'from ' + ${m.name} + ', ' + ${#temporals.format(m.sentAt, 'd MMM yyyy')}"></small></span>
+                        <span class="badge bg-secondary align-self-start" th:text="${m.type.label}"></span>
+                    </li>
+                </ul>
+                <div class="alert alert-secondary" th:if="${#lists.isEmpty(messages)}">No messages yet.</div>
+            </div>
+            <div class="col-lg-4">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <h5 class="mb-0">Latest activity</h5><a th:href="@{/admin/activity}">Activity log</a>
+                </div>
+                <ul class="list-group">
+                    <li class="list-group-item" th:each="log : ${recentActivity}">
+                        <span class="badge" th:classappend="'bg-' + ${log.action.badge}" th:text="${log.action.label}"></span>
+                        <small class="text-body-secondary float-end" th:text="${#temporals.format(log.createdAt, 'd MMM, h:mm a')}"></small><br />
+                        <small><b th:text="${log.user.fullName}"></b>: <span th:text="${log.details}"></span></small>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:attr="data-bs-theme=${theme}">
+<head th:replace="~{fragments/layout :: head('My History')}"></head>
+<body class="d-flex flex-column min-vh-100">
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div th:replace="~{fragments/layout :: tabs('history')}"></div>
+<main class="flex-grow-1">
+    <div class="container my-4">
+        <h1>My History</h1>
+        <p class="text-body-secondary" th:text="'Everything you did on CampusPulse (' + ${logs.totalElements} + ' records).'">History</p>
+        <div th:replace="~{fragments/layout :: historyTable(${logs.content}, false)}"></div>
+        <nav th:replace="~{fragments/layout :: pager(${logs}, '/account/history?')}"></nav>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

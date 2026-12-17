@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:attr="data-bs-theme=${theme}">
+<head th:replace="~{fragments/layout :: head('My Registrations')}"></head>
+<body class="d-flex flex-column min-vh-100">
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div th:replace="~{fragments/layout :: tabs('registrations')}"></div>
+<main class="flex-grow-1">
+    <div th:replace="~{fragments/layout :: flash}"></div>
+    <div class="container my-4">
+        <h1 class="mb-1">My Registrations</h1>
+        <p class="text-body-secondary">Your full registration history, including cancelled ones.</p>
+        <div class="table-responsive" th:unless="${#lists.isEmpty(registrations)}">
+            <table class="table table-striped align-middle">
+                <thead>
+                <tr><th>Event</th><th>Date</th><th>Time</th><th>Location</th><th>Registered on</th><th>Status</th><th></th></tr>
+                </thead>
+                <tbody>
+                <tr th:each="r : ${registrations}" th:with="past=${r.event.eventDate.isBefore(today)}">
+                    <td><a th:href="@{/events/{id}(id=${r.event.id})}" th:text="${r.event.title}">Event</a></td>
+                    <td th:text="${#temporals.format(r.event.eventDate, 'EEE, d MMM yyyy')}"></td>
+                    <td th:text="${#temporals.format(r.event.startTime, 'h:mm a')} + ' - ' + ${#temporals.format(r.event.endTime, 'h:mm a')}"></td>
+                    <td th:text="${r.event.location}"></td>
+                    <td th:text="${#temporals.format(r.registeredAt, 'd MMM yyyy')}"></td>
+                    <td>
+                        <span th:if="${!r.active}" class="badge bg-danger">Cancelled</span>
+                        <span th:if="${r.active and r.attended}" class="badge bg-success">Attended</span>
+                        <span th:if="${r.active and !r.attended and past}" class="badge bg-secondary">Completed</span>
+                        <span th:if="${r.active and !r.attended and !past}" class="badge bg-primary">Registered</span>
+                    </td>
+                    <td class="text-end">
+                        <form th:if="${r.active and !past}" th:action="@{/student/events/{id}/cancel(id=${r.event.id})}" method="post"
+                              th:attr="data-confirm='Cancel your registration for ' + ${r.event.title} + '?'">
+                            <input type="hidden" name="from" value="registrations" />
+                            <button class="btn btn-sm btn-outline-danger" type="submit">Cancel</button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="alert alert-secondary" th:if="${#lists.isEmpty(registrations)}">
+            You haven't registered for anything yet. <a th:href="@{/events}">Browse events</a>.
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

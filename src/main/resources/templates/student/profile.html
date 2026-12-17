@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:attr="data-bs-theme=${theme}">
+<head th:replace="~{fragments/layout :: head('Student Profile')}"></head>
+<body class="d-flex flex-column min-vh-100">
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div th:replace="~{fragments/layout :: tabs('profile')}"></div>
+<main class="flex-grow-1">
+    <div th:replace="~{fragments/layout :: flash}"></div>
+    <div class="container my-4">
+        <h1>Student Profile</h1>
+        <div class="row g-4 mt-1">
+            <div class="col-lg-5">
+                <div class="card shadow-sm mb-3">
+                    <div class="card-header bg-primary text-white fw-bold">Student card</div>
+                    <div class="card-body">
+                        <h4 th:text="${me.fullName}">Name</h4>
+                        <p class="mb-1"><b>Email:</b> <span th:text="${me.email}"></span></p>
+                        <p class="mb-1"><b>Department:</b> <span th:text="${me.department}"></span></p>
+                        <p class="mb-0"><b>Member since:</b> <span th:text="${#temporals.format(me.createdAt, 'd MMM yyyy')}"></span></p>
+                    </div>
+                </div>
+                <div class="row g-2 text-center mb-3">
+                    <div class="col-4"><div class="card"><div class="card-body p-2"><div class="stat-number" th:text="${activeRegistrations}">0</div><small>Registered</small></div></div></div>
+                    <div class="col-4"><div class="card"><div class="card-body p-2"><div class="stat-number" th:text="${upcoming}">0</div><small>Upcoming</small></div></div></div>
+                    <div class="col-4"><div class="card"><div class="card-body p-2"><div class="stat-number" th:text="${attended}">0</div><small>Attended</small></div></div></div>
+                </div>
+                <div class="card">
+                    <div class="card-body small">
+                        <b>What a student can do</b>
+                        <ul class="mb-0">
+                            <li>Browse and search approved events</li>
+                            <li>Register for events and cancel registrations</li>
+                            <li>Send feedback, suggestions and complaints</li>
+                            <li>See their own history (<a th:href="@{/account/history}" th:text="${historyCount} + ' records'"></a>)</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-7">
+                <form th:replace="~{fragments/layout :: profileForm(@{/student/profile})}"></form>
+            </div>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

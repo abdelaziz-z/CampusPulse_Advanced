@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:attr="data-bs-theme=${theme}">
+<head th:replace="~{fragments/layout :: head('Contact Us')}"></head>
+<body class="d-flex flex-column min-vh-100">
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main class="flex-grow-1">
+    <div th:replace="~{fragments/layout :: flash}"></div>
+    <div class="container my-5" style="max-width: 720px">
+        <h1 class="mb-2">Contact Us</h1>
+        <p class="text-body-secondary">Questions about an event or your account? Send us a message.</p>
+        <!-- th:object + th:field connect each input to a field of ContactForm.
+             novalidate turns off the browser checks so you can see the server-side (Spring) validation. -->
+        <form th:action="@{/contact}" th:object="${contactForm}" method="post" class="card card-body shadow-sm" novalidate>
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label" for="name">Name</label>
+                    <input type="text" class="form-control" th:field="*{name}" th:errorclass="is-invalid" maxlength="120" />
+                    <div class="invalid-feedback" th:errors="*{name}"></div>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" for="email">Email</label>
+                    <input type="email" class="form-control" th:field="*{email}" th:errorclass="is-invalid" maxlength="150" />
+                    <div class="invalid-feedback" th:errors="*{email}"></div>
+                </div>
+                <div class="col-12">
+                    <label class="form-label" for="subject">Subject</label>
+                    <input type="text" class="form-control" th:field="*{subject}" th:errorclass="is-invalid" maxlength="200" />
+                    <div class="invalid-feedback" th:errors="*{subject}"></div>
+                </div>
+                <div class="col-12">
+                    <label class="form-label" for="message">Message</label>
+                    <textarea class="form-control" th:field="*{message}" th:errorclass="is-invalid" rows="5" maxlength="3000"></textarea>
+                    <div class="invalid-feedback" th:errors="*{message}"></div>
+                </div>
+                <div class="col-12"><button class="btn btn-primary" type="submit">Send</button></div>
+            </div>
+        </form>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

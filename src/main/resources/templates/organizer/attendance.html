@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:attr="data-bs-theme=${theme}">
+<head th:replace="~{fragments/layout :: head('Attendance')}"></head>
+<body class="d-flex flex-column min-vh-100">
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div th:replace="~{fragments/layout :: tabs('attendance')}"></div>
+<main class="flex-grow-1">
+    <div th:replace="~{fragments/layout :: flash}"></div>
+    <div class="container my-4">
+        <h1 class="mb-3">Registrations &amp; Attendance</h1>
+        <div class="alert alert-secondary" th:if="${#lists.isEmpty(myEvents)}">
+            You have no events yet. <a th:href="@{/organizer/events/new}">Create one</a>.
+        </div>
+        <th:block th:unless="${#lists.isEmpty(myEvents)}">
+            <form th:action="@{/organizer/attendance}" method="get" class="mb-3" style="max-width: 560px">
+                <select name="eventId" class="form-select" aria-label="Choose an event" data-autosubmit>
+                    <option th:each="e : ${myEvents}" th:value="${e.id}" th:selected="${e.id == event.id}"
+                            th:text="${e.title} + ' (' + ${#temporals.format(e.eventDate, 'd MMM yyyy')} + ')'">Event</option>
+                </select>
+            </form>
+            <div class="row g-3 mb-4">
+                <div class="col-6 col-md-3"><div class="card text-center"><div class="card-body"><div class="stat-number" th:text="${registered}">0</div>Registered</div></div></div>
+                <div class="col-6 col-md-3"><div class="card text-center"><div class="card-body"><div class="stat-number" th:text="${attended}">0</div>Attended</div></div></div>
+                <div class="col-6 col-md-3"><div class="card text-center"><div class="card-body"><div class="stat-number" th:text="${rate} + '%'">0%</div>Attendance rate</div></div></div>
+                <div class="col-6 col-md-3"><div class="card text-center"><div class="card-body"><div class="stat-number" th:text="${event.capacity}">0</div>Capacity</div></div></div>
+            </div>
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <h4 class="mb-0"><span th:text="${event.title}"></span>
+                    <span class="badge" th:classappend="'bg-' + ${event.status.badge}" th:text="${event.status.label}"></span></h4>
+                <form th:if="${registered > 0}" th:action="@{/organizer/events/{id}/attendance/all(id=${event.id})}" method="post"
+                      data-confirm="Mark every registered student as attended?">
+                    <button class="btn btn-sm btn-outline-primary" type="submit">Mark all attended</button>
+                </form>
+            </div>
+            <div class="table-responsive" th:unless="${#lists.isEmpty(rows)}">
+                <table class="table table-striped align-middle">
+                    <thead><tr><th>Student</th><th>Email</th><th>Department</th><th>Registered on</th><th>Status</th><th>Attendance</th></tr></thead>
+                    <tbody>
+                    <tr th:each="r : ${rows}" th:classappend="${r.active} ? '' : 'text-body-secondary'">
+                        <td th:text="${r.student.fullName}"></td>
+                        <td th:text="${r.student.email}"></td>
+                        <td th:text="${r.student.department}"></td>
+                        <td th:text="${#temporals.format(r.registeredAt, 'd MMM yyyy, h:mm a')}"></td>
+                        <td><span class="badge" th:classappend="${r.active} ? 'bg-primary' : 'bg-danger'" th:text="${r.active} ? 'Registered' : 'Cancelled'"></span></td>
+                        <td>
+                            <form th:if="${r.active}" th:action="@{/organizer/attendance/{rid}(rid=${r.id})}" method="post" class="d-inline">
+                                <input type="hidden" name="eventId" th:value="${event.id}" />
+                                <input type="hidden" name="attended" th:value="${!r.attended}" />
+                                <th:block th:if="${r.attended}">
+                                    <span class="badge bg-success">Attended</span>
+                                    <button class="btn btn-sm btn-link" type="submit">Undo</button>
+                                </th:block>
+                                <button th:unless="${r.attended}" class="btn btn-sm btn-success" type="submit">Mark attended</button>
+                            </form>
+                            <span th:unless="${r.active}">-</span>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="alert alert-secondary" th:if="${#lists.isEmpty(rows)}">Nobody has registered for this event yet.</div>
+        </th:block>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

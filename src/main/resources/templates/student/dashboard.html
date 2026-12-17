@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:attr="data-bs-theme=${theme}">
+<head th:replace="~{fragments/layout :: head('Student Dashboard')}"></head>
+<body class="d-flex flex-column min-vh-100">
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div th:replace="~{fragments/layout :: tabs('dashboard')}"></div>
+<main class="flex-grow-1">
+    <div th:replace="~{fragments/layout :: flash}"></div>
+    <div class="container my-4">
+        <h1 th:text="'Welcome, ' + ${currentUser.fullName}">Welcome</h1>
+        <p class="text-body-secondary">Here is a quick look at your activity.</p>
+        <div class="row g-3 mb-4">
+            <div class="col-md-4"><div class="card text-center"><div class="card-body">
+                <div class="stat-number" th:text="${totalRegistrations}">0</div>Registered events</div></div></div>
+            <div class="col-md-4"><div class="card text-center"><div class="card-body">
+                <div class="stat-number" th:text="${upcomingCount}">0</div>Upcoming</div></div></div>
+            <div class="col-md-4"><div class="card text-center"><div class="card-body">
+                <div class="stat-number" th:text="${attendedCount}">0</div>Attended</div></div></div>
+        </div>
+        <div class="mb-4">
+            <a class="btn btn-primary me-1" th:href="@{/student/registrations}">My Registrations</a>
+            <a class="btn btn-primary me-1" th:href="@{/student/profile}">My Profile</a>
+            <a class="btn btn-primary me-1" th:href="@{/student/feedback}">Feedback &amp; Suggestions</a>
+            <a class="btn btn-warning" th:href="@{/events}">Find Events</a>
+        </div>
+        <div class="row g-4">
+            <div class="col-lg-7">
+                <h4>Your upcoming events</h4>
+                <div class="list-group" th:unless="${#lists.isEmpty(nextEvents)}">
+                    <a class="list-group-item list-group-item-action" th:each="r : ${nextEvents}"
+                       th:href="@{/events/{id}(id=${r.event.id})}">
+                        <b th:text="${r.event.title}">Event</b><br />
+                        <small class="text-body-secondary"
+                               th:text="${#temporals.format(r.event.eventDate, 'EEE, d MMM yyyy')} + ', ' + ${#temporals.format(r.event.startTime, 'h:mm a')} + ' - ' + ${r.event.location}"></small>
+                    </a>
+                </div>
+                <div class="alert alert-secondary" th:if="${#lists.isEmpty(nextEvents)}">
+                    Nothing coming up. <a th:href="@{/events}">Browse events</a>.
+                </div>
+            </div>
+            <div class="col-lg-5">
+                <div class="d-flex justify-content-between align-items-center">
+                    <h4>Recent activity</h4><a th:href="@{/account/history}">Full history</a>
+                </div>
+                <ul class="list-group">
+                    <li class="list-group-item" th:each="log : ${recentActivity}">
+                        <span class="badge" th:classappend="'bg-' + ${log.action.badge}" th:text="${log.action.label}"></span>
+                        <small class="text-body-secondary float-end" th:text="${#temporals.format(log.createdAt, 'd MMM, h:mm a')}"></small><br />
+                        <small th:text="${log.details}"></small>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

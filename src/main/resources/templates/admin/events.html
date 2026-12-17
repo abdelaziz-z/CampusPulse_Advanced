@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:attr="data-bs-theme=${theme}">
+<head th:replace="~{fragments/layout :: head('Approve Events')}"></head>
+<body class="d-flex flex-column min-vh-100">
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div th:replace="~{fragments/layout :: tabs('approve')}"></div>
+<main class="flex-grow-1">
+    <div th:replace="~{fragments/layout :: flash}"></div>
+    <div class="container my-4">
+        <h1>Approve Events</h1>
+        <p class="text-body-secondary">Only approved events are shown to the public. The organizer gets an email when you decide.</p>
+        <ul class="nav nav-tabs mb-3">
+            <li class="nav-item" th:each="s : ${T(com.campuspulse.model.EventStatus).values()}">
+                <a class="nav-link" th:classappend="${filter == s.name().toLowerCase()} ? 'active'"
+                   th:href="@{/admin/events(status=${s.name().toLowerCase()})}">
+                    <span th:text="${s.label}"></span> <span class="badge bg-secondary" th:text="${counts.get(s)}">0</span>
+                </a>
+            </li>
+            <li class="nav-item"><a class="nav-link" th:classappend="${filter == 'all'} ? 'active'" th:href="@{/admin/events(status='all')}">All</a></li>
+        </ul>
+        <div class="card mb-3 shadow-sm" th:each="ev : ${events}">
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-lg-9">
+                        <h5 class="card-title"><span th:text="${ev.title}"></span>
+                            <span class="badge" th:classappend="'bg-' + ${ev.status.badge}" th:text="${ev.status.label}"></span></h5>
+                        <p class="mb-2" th:text="${ev.shortDescription(240)}"></p>
+                        <p class="small text-body-secondary mb-0">
+                            <span th:text="${#temporals.format(ev.eventDate, 'EEE, d MMM yyyy')} + ', ' + ${#temporals.format(ev.startTime, 'h:mm a')} + ' - ' + ${#temporals.format(ev.endTime, 'h:mm a')}"></span><br />
+                            <span th:text="${ev.location} + ' | ' + ${ev.category.name} + ' | capacity ' + ${ev.capacity}"></span><br />
+                            <span th:text="'Organizer: ' + ${ev.organizer.fullName} + ' (' + ${ev.organizer.email} + ')'"></span>
+                        </p>
+                    </div>
+                    <div class="col-lg-3 mt-3 mt-lg-0">
+                        <a class="btn btn-sm btn-outline-secondary w-100 mb-2" th:href="@{/events/{id}(id=${ev.id})}">Review details</a>
+                        <form th:action="@{/admin/events/{id}/status(id=${ev.id})}" method="post" class="d-grid gap-2">
+                            <input type="hidden" name="back" th:value="${filter}" />
+                            <button th:if="${ev.status.name() != 'APPROVED'}" class="btn btn-sm btn-success" name="action" value="approve" type="submit">Approve</button>
+                            <button th:if="${ev.status.name() != 'REJECTED'}" class="btn btn-sm btn-danger" name="action" value="reject" type="submit">Reject</button>
+                            <button th:if="${ev.status.name() != 'PENDING'}" class="btn btn-sm btn-outline-secondary" name="action" value="reset" type="submit">Back to pending</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="alert alert-secondary" th:if="${#lists.isEmpty(events)}">No events in this list.</div>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

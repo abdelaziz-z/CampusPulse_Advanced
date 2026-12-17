@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:attr="data-bs-theme=${theme}">
+<head th:replace="~{fragments/layout :: head('Feedback')}"></head>
+<body class="d-flex flex-column min-vh-100">
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div th:replace="~{fragments/layout :: tabs('feedback')}"></div>
+<main class="flex-grow-1">
+    <div th:replace="~{fragments/layout :: flash}"></div>
+    <div class="container my-4" style="max-width: 720px">
+        <h1>Feedback &amp; Suggestions</h1>
+        <p class="text-body-secondary">Tell us what you think, suggest something, or report a problem.</p>
+        <form th:action="@{/student/feedback}" th:object="${feedbackForm}" method="post" class="card card-body shadow-sm mb-4" novalidate>
+            <div class="mb-3">
+                <label class="form-label" for="type">Type</label>
+                <select class="form-select" th:field="*{type}" th:errorclass="is-invalid">
+                    <option th:each="t : ${types}" th:value="${t}" th:text="${t.label}">Feedback</option>
+                </select>
+                <div class="invalid-feedback" th:errors="*{type}"></div>
+            </div>
+            <div class="mb-3">
+                <label class="form-label" for="subject">Subject</label>
+                <input type="text" class="form-control" th:field="*{subject}" th:errorclass="is-invalid" maxlength="200" />
+                <div class="invalid-feedback" th:errors="*{subject}"></div>
+            </div>
+            <div class="mb-3">
+                <label class="form-label" for="message">Message</label>
+                <textarea class="form-control" th:field="*{message}" th:errorclass="is-invalid" rows="5" maxlength="3000"></textarea>
+                <div class="invalid-feedback" th:errors="*{message}"></div>
+            </div>
+            <div><button class="btn btn-primary" type="submit">Submit</button></div>
+        </form>
+        <th:block th:unless="${#lists.isEmpty(mine)}">
+            <h5>Your recent submissions</h5>
+            <ul class="list-group">
+                <li class="list-group-item d-flex justify-content-between" th:each="m : ${mine}">
+                    <span><b th:text="${m.subject}"></b><br /><small class="text-body-secondary" th:text="${m.shortMessage(100)}"></small></span>
+                    <span class="badge bg-secondary align-self-start" th:text="${m.type.label}"></span>
+                </li>
+            </ul>
+        </th:block>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

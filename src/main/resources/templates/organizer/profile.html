@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:attr="data-bs-theme=${theme}">
+<head th:replace="~{fragments/layout :: head('Organizer Profile')}"></head>
+<body class="d-flex flex-column min-vh-100">
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div th:replace="~{fragments/layout :: tabs('profile')}"></div>
+<main class="flex-grow-1">
+    <div th:replace="~{fragments/layout :: flash}"></div>
+    <div class="container my-4">
+        <h1>Organizer Profile</h1>
+        <div class="row g-4 mt-1">
+            <div class="col-lg-5">
+                <div class="card shadow-sm mb-3">
+                    <div class="card-header bg-success text-white fw-bold">Organizer</div>
+                    <div class="card-body">
+                        <h4 th:text="${me.fullName}">Name</h4>
+                        <p class="mb-1"><b>Email:</b> <span th:text="${me.email}"></span></p>
+                        <p class="mb-1"><b>Department / club:</b> <span th:text="${me.department}"></span></p>
+                        <p class="mb-0"><b>Organizer since:</b> <span th:text="${#temporals.format(me.createdAt, 'd MMM yyyy')}"></span></p>
+                    </div>
+                </div>
+                <div class="card mb-3">
+                    <ul class="list-group list-group-flush">
+                        <li class="list-group-item d-flex justify-content-between">Events created <b th:text="${eventsCreated}">0</b></li>
+                        <li class="list-group-item d-flex justify-content-between">Approved <b th:text="${eventsApproved}">0</b></li>
+                        <li class="list-group-item d-flex justify-content-between">Waiting for approval <b th:text="${eventsPending}">0</b></li>
+                        <li class="list-group-item d-flex justify-content-between">Students registered <b th:text="${registrations}">0</b></li>
+                        <li class="list-group-item d-flex justify-content-between">Attendance rate <b th:text="${attendanceRate} + '%'">0%</b></li>
+                    </ul>
+                </div>
+                <div class="card">
+                    <div class="card-body small">
+                        <b>What an organizer can do</b>
+                        <ul class="mb-0">
+                            <li>Create, edit and delete their own events</li>
+                            <li>See who registered and take attendance</li>
+                            <li>Cannot approve events or manage users</li>
+                            <li>See their own history (<a th:href="@{/account/history}" th:text="${historyCount} + ' records'"></a>)</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-7">
+                <form th:replace="~{fragments/layout :: profileForm(@{/organizer/profile})}"></form>
+            </div>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:attr="data-bs-theme=${theme}">
+<head th:replace="~{fragments/layout :: head('Admin Profile')}"></head>
+<body class="d-flex flex-column min-vh-100">
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div th:replace="~{fragments/layout :: tabs('profile')}"></div>
+<main class="flex-grow-1">
+    <div th:replace="~{fragments/layout :: flash}"></div>
+    <div class="container my-4">
+        <h1>Administrator Profile</h1>
+        <div class="row g-4 mt-1">
+            <div class="col-lg-5">
+                <div class="card shadow-sm mb-3">
+                    <div class="card-header bg-dark text-white fw-bold">Administrator</div>
+                    <div class="card-body">
+                        <h4 th:text="${me.fullName}">Name</h4>
+                        <p class="mb-1"><b>Email:</b> <span th:text="${me.email}"></span></p>
+                        <p class="mb-1"><b>Office:</b> <span th:text="${me.department}"></span></p>
+                        <p class="mb-0"><b>Admin since:</b> <span th:text="${#temporals.format(me.createdAt, 'd MMM yyyy')}"></span></p>
+                    </div>
+                </div>
+                <div class="card mb-3">
+                    <ul class="list-group list-group-flush">
+                        <li class="list-group-item d-flex justify-content-between">Events I approved / rejected <b th:text="${eventsDecided}">0</b></li>
+                        <li class="list-group-item d-flex justify-content-between">Events waiting now <b th:text="${pendingEvents}">0</b></li>
+                        <li class="list-group-item d-flex justify-content-between">Accounts on the site <b th:text="${totalUsers}">0</b></li>
+                    </ul>
+                </div>
+                <div class="card">
+                    <div class="card-body small">
+                        <b>Admin permissions</b>
+                        <ul class="mb-0">
+                            <li>Approve, reject or reset any event</li>
+                            <li>Edit any account, change roles, activate / deactivate</li>
+                            <li>See reports and everyone's activity log</li>
+                            <li>Run the reminder email job</li>
+                            <li>My own history: <a th:href="@{/account/history}" th:text="${historyCount} + ' records'"></a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-7">
+                <form th:replace="~{fragments/layout :: profileForm(@{/admin/profile})}"></form>
+            </div>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>
